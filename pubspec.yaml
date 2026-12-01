@@ -1,0 +1,69 @@
+name: medbd
+description: MedBD - A Smart Telemedicine and Digital Healthcare Management Platform.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── Backend ──────────────────────────────────────────────
+  supabase_flutter: ^2.8.4           # Supabase client (Auth, DB, Storage, Realtime)
+
+  # ── State Management ─────────────────────────────────────
+  flutter_riverpod: ^2.6.1           # Riverpod core
+  riverpod_annotation: ^2.3.5        # Code-gen annotations
+
+  # ── Navigation ───────────────────────────────────────────
+  go_router: ^14.6.2                 # Declarative routing with redirect guards
+
+  # ── UI / Design ──────────────────────────────────────────
+  shimmer: ^3.0.0                    # Loading skeleton shimmer effect
+  fl_chart: ^0.69.0                  # Admin analytics bar/line charts
+  cached_network_image: ^3.4.1       # Efficient network image loading + caching
+  flutter_svg: ^2.0.10+1             # SVG assets for illustrations
+  gap: ^3.0.1                        # SizedBox replacement (Gap(16))
+  badges: ^3.1.2                     # Notification badge overlay
+
+  # ── PDF Generation ───────────────────────────────────────
+  pdf: ^3.11.1                       # Dart-native PDF document creation
+  printing: ^5.13.1                  # Print/share/preview generated PDFs
+  path_provider: ^2.1.4              # Device file system path access
+
+  # ── File / Media ─────────────────────────────────────────
+  image_picker: ^1.1.2               # Camera and gallery access
+  file_picker: ^8.1.2                # Document file picker
+  open_filex: ^4.4.1                 # Open files natively on device
+
+  # ── Security / Storage ───────────────────────────────────
+  flutter_secure_storage: ^9.2.2     # Encrypted local JWT session persistence
+
+  # ── Utilities ────────────────────────────────────────────
+  intl: ^0.19.0                      # Date/time formatting, localization
+  uuid: ^4.5.1                       # UUID generation (client-side)
+  logger: ^2.4.0                     # Structured debug logging
+  url_launcher: ^6.3.1               # Open external links and PDF viewer
+  equatable: ^2.0.7                  # Value equality for domain entities
+  freezed_annotation: ^2.4.4         # Immutable data class annotations
+  json_annotation: ^4.9.0            # JSON serialization annotations
+  collection: ^1.19.0                # Advanced collection utilities
+  rxdart: ^0.28.0                    # Reactive extensions (debounce search)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.13              # Code generation runner
+  riverpod_generator: ^2.4.3         # Riverpod provider code-gen
+  freezed: ^2.5.7                    # Immutable class code-gen
+  json_serializable: ^6.8.0          # JSON fromJson/toJson code-gen
+  custom_lint: ^0.7.0
+  riverpod_lint: ^2.3.13
+
+flutter:
+  uses-material-design: true
+
+
