@@ -10,6 +10,7 @@
 ---
 
 ## 1. INTRODUCTION
+##This is vujungvajung
 
 ### 1.1 Purpose
 This Software Requirements Specification (SRS) establishes the complete, authoritative software requirements for **MedBD**, a cross-platform telemedicine application. It defines the functional, non-functional, external interface, and architectural constraints governing the development of the client application and backend infrastructure. This document serves as the formal contract between stakeholders, system architects, software developers, and quality assurance engineers for academic defense and production rollout.
