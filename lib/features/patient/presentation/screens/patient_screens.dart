@@ -7,6 +7,7 @@ import '../../../../core/models/domain_models.dart';
 import '../../../../core/services/mock_data.dart';
 import '../../../../core/services/pdf_generator_service.dart';
 import '../../../../core/widgets/shared_widgets.dart';
+import '../../../consultations/presentation/widgets/gemini_ui_widgets.dart';
 
 class PatientMainShell extends StatefulWidget {
   final Widget child;
@@ -44,13 +45,27 @@ class _PatientMainShellState extends State<PatientMainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: widget.child,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(RouteConstants.aiHealthChatbot),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        icon: const Icon(Icons.smart_toy_outlined),
-        label: const Text('AI Health Bot', style: TextStyle(fontWeight: FontWeight.bold)),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: GeminiColors.sparkleGradient,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: GeminiColors.blue.withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          onPressed: () => context.push(RouteConstants.aiHealthChatbot),
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          highlightElevation: 0,
+          icon: const GeminiSparkleIcon(size: 20, monochrome: true, color: Colors.white),
+          label: const Text('Ask MedBD AI', style: TextStyle(fontWeight: FontWeight.w700)),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
@@ -162,51 +177,106 @@ class PatientDashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // ── AI ASSISTANT HERO CARD ────────────────────────────────
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0FDF4),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF86EFAC)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryLight,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Center(child: Text('🤖', style: TextStyle(fontSize: 26))),
+            // ── AI ASSISTANT HERO CARD (GEMINI STYLE) ─────────────────
+            InkWell(
+              onTap: () => context.push(RouteConstants.aiHealthChatbot),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF0F4FF), Color(0xFFECFDF5)],
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Need Quick First Aid or Doctor Advice?',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF166534)),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Chat with AI Health Bot for instant guidance & specialist recommendation.',
-                          style: TextStyle(fontSize: 11.5, color: Color(0xFF15803D)),
-                        ),
-                      ],
-                    ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: GeminiColors.blue.withValues(alpha: 0.25),
                   ),
-                  IconButton.filled(
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.secondary,
-                      padding: const EdgeInsets.all(10),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: GeminiColors.blue.withValues(alpha: 0.12),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: GeminiSparkleIcon(size: 26),
+                      ),
                     ),
-                    icon: const Icon(Icons.arrow_forward, size: 16, color: Colors.white),
-                    onPressed: () => context.push(RouteConstants.aiHealthChatbot),
-                  ),
-                ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                'MedBD Gemini AI',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: GeminiColors.sparkleGradient,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'NEW',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Ask symptoms, first aid, or analyze skin & lab report photos.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        gradient: GeminiColors.sparkleGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),

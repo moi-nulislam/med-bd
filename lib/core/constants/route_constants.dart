@@ -24,12 +24,14 @@ class RouteConstants {
   static const String prescriptionList = '/patient/prescriptions';
   static const String prescriptionDetail = '/prescription/:id';
   static const String patientProfile = '/patient/profile';
+  static const String editPatientProfile = '/patient/profile/edit';
 
   // Doctor Routes
   static const String doctorHome = '/doctor/home';
   static const String doctorSchedule = '/doctor/schedule';
   static const String writePrescription = '/doctor/consultation/:id/prescription';
   static const String doctorProfile = '/doctor/profile';
+  static const String editDoctorProfile = '/doctor/profile/edit';
 
   // Admin Routes
   static const String adminHome = '/admin/home';
