@@ -42,6 +42,7 @@ dependencies:
   flutter_secure_storage: ^9.2.2     # Encrypted local JWT session persistence
 
   # ── Utilities ────────────────────────────────────────────
+  http: ^1.6.0                       # REST & Gradio API client for SkinScanix AI
   intl: ^0.19.0                      # Date/time formatting, localization
   uuid: ^4.5.1                       # UUID generation (client-side)
   logger: ^2.4.0                     # Structured debug logging

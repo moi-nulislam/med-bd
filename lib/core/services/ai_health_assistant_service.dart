@@ -1,7 +1,9 @@
 // lib/core/services/ai_health_assistant_service.dart
 import 'dart:typed_data';
+import 'package:http/http.dart' as http;
 import '../models/domain_models.dart';
 import 'mock_data.dart';
+import 'skinscanix_service.dart';
 
 class AiHealthAssistantService {
   AiHealthAssistantService._();
@@ -292,26 +294,54 @@ class AiHealthAssistantService {
       );
     }
 
-    if (normalized.contains('skin') || normalized.contains('allergy') || normalized.contains('rash') || normalized.contains('acne') || normalized.contains('itch')) {
+    final isSkinTopic = normalized.contains('skin') ||
+        normalized.contains('allergy') ||
+        normalized.contains('rash') ||
+        normalized.contains('acne') ||
+        normalized.contains('itch') ||
+        normalized.contains('eczema') ||
+        normalized.contains('psoriasis') ||
+        normalized.contains('ringworm') ||
+        normalized.contains('fungal') ||
+        normalized.contains('hives') ||
+        normalized.contains('urticaria') ||
+        normalized.contains('rosacea') ||
+        normalized.contains('vitiligo') ||
+        normalized.contains('shingles') ||
+        normalized.contains('melanoma') ||
+        normalized.contains('cellulitis');
+
+    if (isSkinTopic) {
       final dermatologists = _getDoctorsForSpecialization('Dermatology');
+      final matchedMeta = _matchSkinConditionFromText(normalized);
+
+      final conditionSection = matchedMeta != null
+          ? "${matchedMeta.emoji} **${matchedMeta.name}** (SkinScanix Clinical Reference):\n"
+              "• Overview: ${matchedMeta.description}\n"
+              "• Severity Level: **${matchedMeta.severity}**\n\n"
+          : "Skin allergies, persistent rashes, and itching often indicate allergic dermatitis, eczema, fungal infection, or cutaneous sensitivity.\n\n";
+
       return ChatMessageModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         text:
-            "Skin allergies, persistent rashes, and itching often indicate allergic dermatitis, eczema, or cutaneous sensitivity.\n\n"
-            "A certified **Dermatologist** specializes in diagnosing and treating all skin, hair, and nail disorders.\n\n"
+            "$conditionSection"
+            "A certified **Dermatologist** specializes in diagnosing and treating all skin, hair, and nail disorders. You can also upload a clear photo using **SkinScanix Vision AI** for an automated skin screening check.\n\n"
             "Initial Care Tips:\n"
             "• Avoid scratching the area to prevent secondary bacterial infection.\n"
-            "• Wash with cool water and avoid perfumed soaps or harsh chemicals.\n"
-            "• Apply plain petroleum jelly or a soothing moisturizer.\n\n"
+            "• Wash with cool or lukewarm water and avoid perfumed soaps or harsh chemicals.\n"
+            "• ❌ Do not apply unprescribed potent steroid creams or caustic home remedies.\n\n"
             "Here are verified Dermatologists available on MedBD for consultation:",
         isUser: false,
         timestamp: DateTime.now(),
+        isEmergency: matchedMeta?.isUrgent ?? false,
+        emergencyHotline: (matchedMeta?.isUrgent ?? false) ? '999' : null,
+        severityLevel: matchedMeta?.severity,
         suggestedSpecialization: 'Dermatology',
         recommendedDoctors: dermatologists,
         suggestedQuestions: [
-          'How to treat eczema naturally?',
+          'Upload a skin photo for SkinScanix AI screening',
+          'How to photograph a skin rash clearly?',
           'Find a Dermatologist',
-          'First aid for insect bites',
         ],
       );
     }
@@ -438,16 +468,21 @@ class AiHealthAssistantService {
   }
 
   /// Processes an uploaded medical image with multimodal vision understanding,
-  /// identifies visible features, enforces medical safety & uncertainty boundaries,
-  /// and recommends certified specialists from the doctor directory.
+  /// routes dermatological photos through the integrated SkinScanix AI engine
+  /// (when available), enforces medical safety & uncertainty boundaries, and
+  /// recommends certified specialists from the doctor directory.
   static Future<ChatMessageModel> processImageQuery({
     required Uint8List imageBytes,
     String? prompt,
     String? fileName,
     String? categoryHint,
+    http.Client? httpClient,
+    bool useRemoteSkinScanix = true,
   }) async {
-    // Simulate multimodal vision model inference latency (900ms)
-    await Future.delayed(const Duration(milliseconds: 900));
+    // Simulate multimodal vision model inference latency only when offline/demo
+    if (!useRemoteSkinScanix || imageBytes.lengthInBytes < 200) {
+      await Future.delayed(const Duration(milliseconds: 650));
+    }
 
     final normalizedPrompt = (prompt ?? '').toLowerCase().trim();
     final normalizedFileName = (fileName ?? '').toLowerCase().trim();
@@ -654,34 +689,199 @@ class AiHealthAssistantService {
       );
     }
 
-    // ── CATEGORY D: SKIN CONDITIONS (HAM10000 / ISIC ALIGNED) ──────────────
-    // Default medical image classification: Dermatological condition
+    // ── CATEGORY D: SKIN CONDITIONS (SKINSCANIX LIVE AI + FALLBACK) ────────
     final dermatologists = _getDoctorsForSpecialization('Dermatology');
+    final canCallRemoteSkinScanix =
+        useRemoteSkinScanix && imageBytes.lengthInBytes >= 200;
+
+    if (canCallRemoteSkinScanix) {
+      try {
+        final prediction = await SkinScanixService.analyzeSkinImage(
+          imageBytes: imageBytes,
+          fileName: fileName ?? 'skin_upload.jpg',
+          client: httpClient,
+        );
+        return _buildSkinScanixChatMessage(prediction, dermatologists);
+      } catch (_) {
+        // Fall through to safe local SkinScanix-aligned clinical guidance if
+        // network is unavailable or the remote demo host is sleeping.
+      }
+    }
+
     return ChatMessageModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       text:
-          "🔬 Visible Observations (Dermatological Surface Analysis):\n"
+          "🔬 Visible Observations (SkinScanix Offline / Demo Dermatological Screening):\n"
           "• Lesion Morphology: Localized cutaneous erythema (redness) with superficial macular/papular skin irritation and circumscribed borders.\n"
-          "• Surface Texture: Mild epidermal inflammation; no evident gross necrosis or ulceration observed in the uploaded photo.\n\n"
+          "• Surface Texture: Mild epidermal inflammation; no evident gross necrosis or ulceration observed in the uploaded preview.\n\n"
           "⚠️ Diagnostic Limitations & Uncertainty Notice:\n"
-          "An image alone CANNOT establish a definitive diagnosis or distinguish between allergic contact dermatitis, atopic eczema, viral exanthem, or superficial fungal infection. Accurate dermatological diagnosis requires in-person tactile palpation, dermoscopy, and detailed patient history.\n\n"
+          "An image alone CANNOT establish a definitive diagnosis or distinguish between allergic contact dermatitis, atopic eczema, psoriasis, or superficial fungal infection. Upload a real, well-lit close-up photo (at least 200×200 px) to run live **SkinScanix AI** screening, and consult a dermatologist for definitive evaluation.\n\n"
           "🛡️ Safe Next Steps:\n"
           "1. Keep the affected skin clean and dry using lukewarm water and a fragrance-free gentle cleanser.\n"
           "2. Avoid scratching or picking to prevent secondary bacterial infection.\n"
           "3. ❌ Do NOT apply unprescribed potent corticosteroid creams or caustic home remedies (toothpaste, raw garlic, lemon juice).\n"
           "4. Apply a plain, fragrance-free emollient moisturizer if the skin is dry or itchy.\n\n"
           "🩺 Recommended Specialization: **Dermatology**\n"
-          "A certified Dermatologist is the appropriate medical specialist to examine your skin condition and prescribe safe, targeted treatment.\n\n"
-          "Would you like to explore available Dermatologists on MedBD?",
+          "A certified Dermatologist is the appropriate medical specialist to examine your skin condition and prescribe safe, targeted treatment.",
       isUser: false,
       timestamp: DateTime.now(),
-      detectedCategory: 'Skin Condition (HAM10000/ISIC Aligned)',
-      imageAnalysisSummary: 'Cutaneous erythema observed; clinical dermatological evaluation advised.',
+      detectedCategory: 'SkinScanix Screening (Offline Fallback)',
+      imageAnalysisSummary: canCallRemoteSkinScanix
+          ? 'Live SkinScanix server unavailable; local dermatological safety guidance provided.'
+          : 'Demo skin sample analyzed with SkinScanix clinical reference.',
+      severityLevel: 'Moderate — Clinical dermatology review advised',
       suggestedSpecialization: 'Dermatology',
       recommendedDoctors: dermatologists,
       suggestedQuestions: [
         'Find a certified Dermatologist',
         'What triggers allergic contact dermatitis?',
+        'How to relieve skin itching safely?',
+      ],
+    );
+  }
+
+  static SkinDiseaseMetadata? _matchSkinConditionFromText(String normalized) {
+    for (final entry in SkinScanixService.diseaseTaxonomy.entries) {
+      final keyLower = entry.key.toLowerCase();
+      if (normalized.contains(keyLower)) {
+        return entry.value;
+      }
+      for (final alias in entry.value.aliases) {
+        if (normalized.contains(alias.toLowerCase())) {
+          return entry.value;
+        }
+      }
+    }
+    return null;
+  }
+
+  static ChatMessageModel _buildSkinScanixChatMessage(
+    SkinScanixPrediction prediction,
+    List<DoctorModel> dermatologists,
+  ) {
+    final qualitySummary = prediction.qualityMessage.isNotEmpty
+        ? '${prediction.qualityLabel}: ${prediction.qualityMessage}'
+        : prediction.qualityLabel;
+
+    if (prediction.category == 'non_skin') {
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "🔍 **SkinScanix Gate Notice (Not Confirmed as Skin)**\n"
+            "${prediction.diseaseDescription}\n\n"
+            "📸 Photo Tips for Accurate Screening:\n"
+            "• Center the affected skin area so it fills most of the frame.\n"
+            "• Use even, indirect lighting without flash glare or harsh shadows.\n"
+            "• Hold the camera steady for sharp focus.\n\n"
+            "• **Quality Check:** $qualitySummary",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: prediction.sourceBackend,
+        imageAnalysisSummary: 'Skin gate rejected non-skin or unclear image.',
+        confidenceScore: prediction.confidenceText,
+        imageQualityNote: qualitySummary,
+        reportUrl: prediction.reportUrl,
+        topPredictions: prediction.top3,
+        suggestedQuestions: [
+          'How to photograph a skin rash clearly?',
+          'Find a certified Dermatologist',
+        ],
+      );
+    }
+
+    if (prediction.category == 'uncertain') {
+      final topHint = prediction.topSuggestion != null
+          ? "\n• **Model Note:** ${prediction.topSuggestion}"
+          : '';
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "❓ **SkinScanix Result: Uncertain Screening**\n"
+            "The model could not confidently classify this skin image (${prediction.confidenceText}).$topHint\n\n"
+            "⚠️ Diagnostic Limitations:\n"
+            "Low model confidence may reflect unfamiliar skin conditions, lighting, or framing. No condition is confirmed or ruled out.\n\n"
+            "🛡️ Safe Next Steps:\n"
+            "1. Retake a sharper, evenly lit close-up photo if needed.\n"
+            "2. Consult a certified **Dermatologist** for an accurate clinical exam.\n\n"
+            "• **Quality Check:** $qualitySummary",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: prediction.sourceBackend,
+        imageAnalysisSummary: 'Low-confidence SkinScanix result; dermatologist review advised.',
+        confidenceScore: prediction.confidenceText,
+        severityLevel: 'Uncertain — Seek qualified clinical assessment',
+        imageQualityNote: qualitySummary,
+        reportUrl: prediction.reportUrl,
+        topPredictions: prediction.top3,
+        suggestedSpecialization: 'Dermatology',
+        recommendedDoctors: dermatologists,
+        suggestedQuestions: [
+          'Find a certified Dermatologist',
+          'How to photograph a skin rash clearly?',
+        ],
+      );
+    }
+
+    if (prediction.category == 'normal') {
+      return ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        text:
+            "✅ **SkinScanix Screening: ${prediction.rawClass}**\n"
+            "• Model Confidence: **${prediction.confidenceText}**\n"
+            "• Overview: ${prediction.diseaseDescription}\n\n"
+            "⚠️ Important Medical Notice:\n"
+            "A 'Normal Skin' screening score CANNOT confirm healthy skin or rule out a medical condition. If you notice itching, pain, bleeding, or changing spots, always consult a licensed **Dermatologist**.\n\n"
+            "• **Quality Check:** $qualitySummary",
+        isUser: false,
+        timestamp: DateTime.now(),
+        detectedCategory: prediction.sourceBackend,
+        imageAnalysisSummary: 'Normal skin pattern predicted (${prediction.confidenceText}); not a medical clearance.',
+        confidenceScore: prediction.confidenceText,
+        severityLevel: prediction.severity,
+        imageQualityNote: qualitySummary,
+        reportUrl: prediction.reportUrl,
+        topPredictions: prediction.top3,
+        suggestedSpecialization: 'Dermatology',
+        recommendedDoctors: dermatologists,
+        suggestedQuestions: [
+          'Find a certified Dermatologist',
+          'Daily skincare protection tips',
+        ],
+      );
+    }
+
+    // Standard detected skin condition (lesion)
+    return ChatMessageModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      text:
+          "${prediction.emoji} **SkinScanix Screening: ${prediction.rawClass}**\n"
+          "• Model Confidence: **${prediction.confidenceText}**\n"
+          "• Clinical Overview: ${prediction.diseaseDescription}\n"
+          "• Severity Assessment: **${prediction.severity}**\n"
+          "• Photo Quality: $qualitySummary\n\n"
+          "⚠️ Educational Screening Disclaimer:\n"
+          "SkinScanix is an AI-assisted screening model, NOT a medical diagnostic device. Model confidence does not equal clinical certainty. Always confirm with a licensed **Dermatologist** before starting treatment.\n\n"
+          "🛡️ Safe Next Steps:\n"
+          "1. Keep the affected skin clean and avoid scratching or picking.\n"
+          "2. ❌ Do not self-prescribe potent topical steroids or antibiotics.\n"
+          "3. Book a video consultation with a verified MedBD **Dermatologist** below and share your SkinScanix PDF report.",
+      isUser: false,
+      timestamp: DateTime.now(),
+      isEmergency: prediction.isUrgent,
+      emergencyHotline: prediction.isUrgent ? '999' : null,
+      detectedCategory: prediction.sourceBackend,
+      imageAnalysisSummary:
+          '${prediction.rawClass} (${prediction.confidenceText}) • ${prediction.severity}',
+      confidenceScore: prediction.confidenceText,
+      severityLevel: prediction.severity,
+      imageQualityNote: qualitySummary,
+      reportUrl: prediction.reportUrl,
+      topPredictions: prediction.top3,
+      suggestedSpecialization: 'Dermatology',
+      recommendedDoctors: dermatologists,
+      suggestedQuestions: [
+        'Tell me more about ${prediction.rawClass}',
+        'Find a certified Dermatologist',
         'How to relieve skin itching safely?',
       ],
     );

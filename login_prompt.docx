@@ -1,0 +1,10 @@
+Implement a user-specific registration and profile management system.
+
+Save Registration Data: When a user registers, securely save all registration information in the database and associate it with that user's unique account ID.
+Account-Based Login: When a user logs in, identify the authenticated account and retrieve the registration data associated with that specific user.
+Dynamic Profile Update: Automatically populate the profile page with the information saved during registration for the currently logged-in account.
+User-Specific Data: Ensure that each account displays and manages only its own profile information. One user's registration data must never appear in another user's profile.
+Profile Editing: Allow users to update their profile information. Save any changes to the database and display the updated information whenever they log in again.
+Data Persistence: Ensure registration and profile information remain saved across app restarts, logouts, and subsequent logins.
+
+Important: Implement this functionality using the existing project architecture, authentication system, database, and Supabase integration. 

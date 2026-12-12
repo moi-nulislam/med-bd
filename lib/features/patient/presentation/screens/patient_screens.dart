@@ -7,7 +7,7 @@ import '../../../../core/models/domain_models.dart';
 import '../../../../core/services/mock_data.dart';
 import '../../../../core/services/pdf_generator_service.dart';
 import '../../../../core/widgets/shared_widgets.dart';
-import '../../../consultations/presentation/widgets/gemini_ui_widgets.dart';
+import '../../../consultations/presentation/widgets/med_ai_widgets.dart';
 
 class PatientMainShell extends StatefulWidget {
   final Widget child;
@@ -47,11 +47,11 @@ class _PatientMainShellState extends State<PatientMainShell> {
       body: widget.child,
       floatingActionButton: Container(
         decoration: BoxDecoration(
-          gradient: GeminiColors.sparkleGradient,
+          gradient: MedAiColors.brandGradient,
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: GeminiColors.blue.withValues(alpha: 0.35),
+              color: MedAiColors.navy.withValues(alpha: 0.35),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -63,8 +63,8 @@ class _PatientMainShellState extends State<PatientMainShell> {
           foregroundColor: Colors.white,
           elevation: 0,
           highlightElevation: 0,
-          icon: const GeminiSparkleIcon(size: 20, monochrome: true, color: Colors.white),
-          label: const Text('Ask MedBD AI', style: TextStyle(fontWeight: FontWeight.w700)),
+          icon: const MedAiPulseEmblem(size: 20, monochrome: true, color: Colors.white),
+          label: const Text('Ask CareAI', style: TextStyle(fontWeight: FontWeight.w700)),
         ),
       ),
       bottomNavigationBar: NavigationBar(
@@ -177,7 +177,7 @@ class PatientDashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // ── AI ASSISTANT HERO CARD (GEMINI STYLE) ─────────────────
+            // ── CAREAI CLINICAL ASSISTANT HERO CARD ───────────────────
             InkWell(
               onTap: () => context.push(RouteConstants.aiHealthChatbot),
               borderRadius: BorderRadius.circular(20),
@@ -187,11 +187,11 @@ class PatientDashboardScreen extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFF0F4FF), Color(0xFFECFDF5)],
+                    colors: [Color(0xFFEAF2FB), Color(0xFFE6F7F5)],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: GeminiColors.blue.withValues(alpha: 0.25),
+                    color: MedAiColors.teal.withValues(alpha: 0.28),
                   ),
                 ),
                 child: Row(
@@ -204,14 +204,14 @@ class PatientDashboardScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: GeminiColors.blue.withValues(alpha: 0.12),
+                            color: MedAiColors.navy.withValues(alpha: 0.12),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
                         ],
                       ),
                       child: const Center(
-                        child: GeminiSparkleIcon(size: 26),
+                        child: MedAiPulseEmblem(size: 28),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -222,7 +222,7 @@ class PatientDashboardScreen extends StatelessWidget {
                           Row(
                             children: [
                               const Text(
-                                'MedBD Gemini AI',
+                                'MedBD CareAI',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
@@ -236,11 +236,11 @@ class PatientDashboardScreen extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  gradient: GeminiColors.sparkleGradient,
+                                  gradient: MedAiColors.brandGradient,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const Text(
-                                  'NEW',
+                                  'SKINSCANIX',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 9,
@@ -252,7 +252,7 @@ class PatientDashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           const Text(
-                            'Ask symptoms, first aid, or analyze skin & lab report photos.',
+                            'Symptom triage, first aid & SkinScanix photo screening.',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -266,7 +266,7 @@ class PatientDashboardScreen extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(
-                        gradient: GeminiColors.sparkleGradient,
+                        gradient: MedAiColors.brandGradient,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(

@@ -200,6 +200,11 @@ class ChatMessageModel {
   final String? imageName;
   final String? detectedCategory;
   final String? imageAnalysisSummary;
+  final String? reportUrl;
+  final String? confidenceScore;
+  final String? severityLevel;
+  final String? imageQualityNote;
+  final List<Map<String, String>> topPredictions;
 
   const ChatMessageModel({
     required this.id,
@@ -215,5 +220,10 @@ class ChatMessageModel {
     this.imageName,
     this.detectedCategory,
     this.imageAnalysisSummary,
+    this.reportUrl,
+    this.confidenceScore,
+    this.severityLevel,
+    this.imageQualityNote,
+    this.topPredictions = const [],
   });
 }
